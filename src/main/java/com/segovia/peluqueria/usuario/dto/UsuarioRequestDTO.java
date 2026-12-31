@@ -7,6 +7,14 @@ import lombok.Data;
 
 @Data
 public class UsuarioRequestDTO {
+
+    /**
+     * Minimo de una contrasena nueva. Lo comparten el alta, la edicion y el restablecimiento: si
+     * uno se quedara atras, seria la puerta para poner una corta. El login no lo aplica, porque
+     * hay cuentas anteriores con contrasenas mas cortas.
+     */
+    public static final int PASSWORD_MIN = 8;
+
     @NotBlank(message = "El nombre es obligatorio")
     private String nombre;
 
@@ -18,6 +26,6 @@ public class UsuarioRequestDTO {
     private String telefono;
 
     @NotBlank(message = "La contraseña es obligatoria")
-    @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres")
+    @Size(min = PASSWORD_MIN, message = "La contraseña debe tener al menos {min} caracteres")
     private String password;
 }

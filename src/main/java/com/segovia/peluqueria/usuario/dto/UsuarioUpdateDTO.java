@@ -13,6 +13,6 @@ public class UsuarioUpdateDTO {
 
     private String telefono;
 
-    @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres")
+    @Size(min = UsuarioRequestDTO.PASSWORD_MIN, message = "La contraseña debe tener al menos {min} caracteres")
     private String password;
 }

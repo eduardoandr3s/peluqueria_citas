@@ -1,5 +1,6 @@
 package com.segovia.peluqueria.auth.dto;
 
+import com.segovia.peluqueria.usuario.dto.UsuarioRequestDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -12,6 +13,6 @@ public class ResetPasswordRequestDTO {
     private String token;
 
     @NotBlank(message = "La contrasena es obligatoria")
-    @Size(min = 6, message = "La contrasena debe tener al menos 6 caracteres")
+    @Size(min = UsuarioRequestDTO.PASSWORD_MIN, message = "La contrasena debe tener al menos {min} caracteres")
     private String password;
 }

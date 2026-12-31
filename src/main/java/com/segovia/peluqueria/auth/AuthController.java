@@ -3,6 +3,7 @@ package com.segovia.peluqueria.auth;
 import com.segovia.peluqueria.auth.dto.AuthResponseDTO;
 import com.segovia.peluqueria.auth.dto.LoginRequestDTO;
 import com.segovia.peluqueria.auth.dto.RefreshRequestDTO;
+import com.segovia.peluqueria.exception.CredencialesIncorrectasException;
 import com.segovia.peluqueria.exception.InvalidRefreshTokenException;
 import com.segovia.peluqueria.security.JwtService;
 import com.segovia.peluqueria.usuario.Usuario;
@@ -49,14 +50,16 @@ public class AuthController {
     @PostMapping("/login")
     public AuthResponseDTO login(@Valid @RequestBody LoginRequestDTO request) {
         Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("Credenciales incorrectas."));
-
-        if (!usuario.getActivo()) {
-            throw new IllegalArgumentException("La cuenta se encuentra desactivada.");
-        }
+                .orElseThrow(CredencialesIncorrectasException::new);
 
         if (!passwordEncoder.matches(request.getPassword(), usuario.getPassword())) {
-            throw new IllegalArgumentException("Credenciales incorrectas.");
+            throw new CredencialesIncorrectasException();
+        }
+
+        // Despues de la contrasena, no antes: al reves, bastaria el email de alguien para saber que
+        // tiene cuenta y que esta desactivada.
+        if (!usuario.getActivo()) {
+            throw new IllegalArgumentException("La cuenta se encuentra desactivada.");
         }
 
         String token = jwtService.generarToken(usuario.getEmail(), usuario.getRol().name(),

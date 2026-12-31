@@ -74,6 +74,16 @@ public class GlobalExceptionHandler {
         return error;
     }
 
+    // Login fallido. 401 y no 400: la peticion esta bien hecha, lo que no vale es quien dice ser,
+    // y asi el cliente lo distingue de un dato mal escrito sin leer el texto.
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    @ExceptionHandler(CredencialesIncorrectasException.class)
+    public Map<String, String> manejarCredencialesIncorrectas(CredencialesIncorrectasException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("error", ex.getMessage());
+        return error;
+    }
+
     // Captura cuando se intenta agendar una cita en un horario ya ocupado
     @ResponseStatus(HttpStatus.CONFLICT)
     @ExceptionHandler(ConflictoHorarioException.class)
