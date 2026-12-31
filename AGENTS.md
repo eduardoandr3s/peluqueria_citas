@@ -151,6 +151,10 @@ la maquina.
 `.github/workflows/ci.yml` en ambos repos: solo tests y builds, ningun paso de deploy. Backend con
 JDK 21 + cache de Maven + `./mvnw -B test` (los tests de integracion si corren, es Ubuntu).
 
+El del backend tiene ademas el trabajo `dependencies`, que al subir a `main` envia a GitHub la lista
+completa de dependencias con su version. Sin ella las alertas de Dependabot no cubren lo que fija
+Spring Boot ni las transitivas. Si falla, la lista se queda como estaba en la subida anterior.
+
 ## Convenciones de trabajo
 
 - Los commits los decide Eduardo. Preparar el cambio y entregarle los ficheros y el mensaje; no
