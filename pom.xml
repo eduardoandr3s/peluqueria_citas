@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.1</version>
+		<version>4.1.4</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.segovia</groupId>
@@ -34,8 +34,8 @@
 		     ("Could not find a valid Docker environment"). No bajar de aqui. -->
 		<testcontainers.version>1.21.4</testcontainers.version>
 		<!-- Spring AI 2.0.x es la primera linea sobre Spring Boot 4: su starter depende de
-		     spring-boot-starter 4.1.1, y por eso el parent de arriba esta en 4.1.1 y no en
-		     4.0.3. Si se baja Spring Boot, esto deja de resolver. -->
+		     spring-boot-starter 4.1.1, asi que el parent de arriba no puede bajar de ahi: si se
+		     baja Spring Boot, esto deja de resolver. -->
 		<spring-ai.version>2.0.1</spring-ai.version>
 	</properties>
 

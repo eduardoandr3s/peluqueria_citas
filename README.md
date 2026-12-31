@@ -19,7 +19,7 @@ Backend for a complete appointment booking and management system for a hair salo
 ## Tech Stack
 
 * **Java 21 (Temurin LTS)**
-* **Spring Boot 4.1.1** (main framework)
+* **Spring Boot 4.1.4** (main framework)
 * **PostgreSQL** (relational database)
 * **Flyway** (database migrations, V1-V10)
 * **Spring Data JPA / Hibernate** (ORM)

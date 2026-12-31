@@ -19,7 +19,7 @@ Backend de un sistema integral de gestión de citas para una peluquería. Es una
 ## Tecnologías
 
 * **Java 21 (Temurin LTS)**
-* **Spring Boot 4.1.1** (framework principal)
+* **Spring Boot 4.1.4** (framework principal)
 * **PostgreSQL** (base de datos relacional)
 * **Flyway** (migraciones de esquema, V1-V10)
 * **Spring Data JPA / Hibernate** (ORM)
