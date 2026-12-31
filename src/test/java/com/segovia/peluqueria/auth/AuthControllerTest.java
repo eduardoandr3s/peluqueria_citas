@@ -3,6 +3,7 @@ package com.segovia.peluqueria.auth;
 import com.segovia.peluqueria.auth.dto.AuthResponseDTO;
 import com.segovia.peluqueria.auth.dto.LoginRequestDTO;
 import com.segovia.peluqueria.auth.dto.RefreshRequestDTO;
+import com.segovia.peluqueria.exception.CredencialesIncorrectasException;
 import com.segovia.peluqueria.exception.InvalidRefreshTokenException;
 import com.segovia.peluqueria.security.JwtService;
 import com.segovia.peluqueria.usuario.Usuario;
@@ -140,9 +141,7 @@ class AuthControllerTest {
 
         when(usuarioRepository.findByEmail("noexiste@test.com")).thenReturn(Optional.empty());
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> authController.login(request));
-        assertTrue(ex.getMessage().contains("Credenciales incorrectas"));
+        assertThrows(CredencialesIncorrectasException.class, () -> authController.login(request));
     }
 
     @Test
@@ -155,10 +154,27 @@ class AuthControllerTest {
         usuario.setActivo(false);
 
         when(usuarioRepository.findByEmail("carlos@test.com")).thenReturn(Optional.of(usuario));
+        when(passwordEncoder.matches("password123", "encriptada123")).thenReturn(true);
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> authController.login(request));
         assertTrue(ex.getMessage().contains("desactivada"));
+    }
+
+    // El estado de la cuenta solo se le cuenta a quien demuestra que es suya.
+    @Test
+    void login_usuarioInactivoConPasswordIncorrecta_noRevelaQueEstaDesactivada() {
+        LoginRequestDTO request = new LoginRequestDTO();
+        request.setEmail("carlos@test.com");
+        request.setPassword("passwordMal");
+
+        Usuario usuario = crearUsuarioActivo();
+        usuario.setActivo(false);
+
+        when(usuarioRepository.findByEmail("carlos@test.com")).thenReturn(Optional.of(usuario));
+        when(passwordEncoder.matches("passwordMal", "encriptada123")).thenReturn(false);
+
+        assertThrows(CredencialesIncorrectasException.class, () -> authController.login(request));
     }
 
     @Test
@@ -172,8 +188,6 @@ class AuthControllerTest {
         when(usuarioRepository.findByEmail("carlos@test.com")).thenReturn(Optional.of(usuario));
         when(passwordEncoder.matches("passwordMal", "encriptada123")).thenReturn(false);
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> authController.login(request));
-        assertTrue(ex.getMessage().contains("Credenciales incorrectas"));
+        assertThrows(CredencialesIncorrectasException.class, () -> authController.login(request));
     }
 }

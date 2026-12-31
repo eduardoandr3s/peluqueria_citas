@@ -4,10 +4,13 @@ import com.segovia.peluqueria.auth.dto.AuthResponseDTO;
 import com.segovia.peluqueria.auth.dto.LoginRequestDTO;
 import com.segovia.peluqueria.auth.dto.RefreshRequestDTO;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Map;
 
@@ -16,6 +19,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class AuthIntegrationTest extends AbstractIntegrationTest {
 
     private static final String BASE = "/api/auth";
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Test
     void cicloCompletoAuth() {
@@ -127,6 +135,80 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
         var headers = new org.springframework.http.HttpHeaders();
         headers.setBearerAuth(accessToken);
         return rest.exchange(url(path), HttpMethod.GET, new HttpEntity<>(headers), String.class);
+    }
+
+    // Si una cuenta desactivada respondiera distinto con la contrasena mal puesta, bastaria el
+    // email para saber que alguien tiene cuenta y que esta desactivada.
+    @Test
+    void loginFallido_respondeLoMismoSalvoAQuienAciertaLaContrasena() {
+        String email = "login_fallido@test.com";
+        String password = "Password123!";
+        registrar(email, password);
+
+        ResponseEntity<Map> contrasenaMal = login(email, "no-es-la-suya");
+        assertEquals(HttpStatus.UNAUTHORIZED, contrasenaMal.getStatusCode());
+        assertEquals(Map.of("error", "Credenciales incorrectas."), contrasenaMal.getBody());
+
+        ResponseEntity<Map> sinCuenta = login("nadie@test.com", password);
+        assertEquals(HttpStatus.UNAUTHORIZED, sinCuenta.getStatusCode());
+        assertEquals(contrasenaMal.getBody(), sinCuenta.getBody());
+
+        jdbcTemplate.update("UPDATE usuarios SET activo = false WHERE email = ?", email);
+
+        ResponseEntity<Map> desactivadaMal = login(email, "no-es-la-suya");
+        assertEquals(HttpStatus.UNAUTHORIZED, desactivadaMal.getStatusCode());
+        assertEquals(contrasenaMal.getBody(), desactivadaMal.getBody());
+
+        ResponseEntity<Map> desactivadaBien = login(email, password);
+        assertEquals(HttpStatus.BAD_REQUEST, desactivadaBien.getStatusCode());
+        assertEquals(Map.of("error", "La cuenta se encuentra desactivada."), desactivadaBien.getBody());
+    }
+
+    // Son tres DTOs distintos: basta con que uno se quede atras para poder poner una corta.
+    @Test
+    void contrasenaNueva_pideOchoCaracteresYLasAnterioresSiguenEntrando() {
+        String email = "longitud@test.com";
+        String deSiete = "Siete77";
+        String deOcho = "Ocho888!";
+
+        assertRechazaLaContrasena(registrar(email, deSiete));
+        ResponseEntity<Map> registro = registrar(email, deOcho);
+        assertEquals(HttpStatus.OK, registro.getStatusCode());
+
+        assertRechazaLaContrasena(rest.postForEntity(url(BASE + "/reset"),
+                Map.of("token", "da-igual-cual", "password", deSiete), Map.class));
+
+        var headers = new org.springframework.http.HttpHeaders();
+        headers.setBearerAuth((String) login(email, deOcho).getBody().get("token"));
+        assertRechazaLaContrasena(rest.exchange(
+                url("/api/usuarios/" + registro.getBody().get("idUsuario")), HttpMethod.PUT,
+                new HttpEntity<>(Map.of("password", deSiete), headers), Map.class));
+        assertEquals(HttpStatus.OK, login(email, deOcho).getStatusCode());
+
+        // Una cuenta de cuando bastaban 6. Va directa a la base de datos: por la API ya no se puede.
+        jdbcTemplate.update("UPDATE usuarios SET password = ? WHERE email = ?",
+                passwordEncoder.encode("seis66"), email);
+        assertEquals(HttpStatus.OK, login(email, "seis66").getStatusCode());
+    }
+
+    private void assertRechazaLaContrasena(ResponseEntity<Map> respuesta) {
+        assertEquals(HttpStatus.BAD_REQUEST, respuesta.getStatusCode());
+        assertTrue(String.valueOf(respuesta.getBody().get("password")).contains("8 caracteres"),
+                "Debe decir cuantos hacen falta: " + respuesta.getBody());
+    }
+
+    private ResponseEntity<Map> registrar(String email, String password) {
+        return rest.postForEntity(url(BASE + "/registro"), Map.of(
+                "nombre", "Auth Test",
+                "email", email,
+                "password", password,
+                "telefono", "600000004"
+        ), Map.class);
+    }
+
+    private ResponseEntity<Map> login(String email, String password) {
+        return rest.postForEntity(url(BASE + "/login"),
+                Map.of("email", email, "password", password), Map.class);
     }
 
     // Cerrar sesion con una renovacion en vuelo: el cliente manda el token que tiene, que el
