@@ -63,14 +63,14 @@ class MetricasIntegrationTest extends AbstractIntegrationTest {
     void lasMetricasNoSonPublicas() {
         ResponseEntity<String> respuesta = rest.getForEntity(url("/actuator/prometheus"), String.class);
 
-        assertEquals(HttpStatus.FORBIDDEN, respuesta.getStatusCode());
+        assertEquals(HttpStatus.UNAUTHORIZED, respuesta.getStatusCode());
     }
 
     @Test
     void unTokenEquivocadoTampocoValeAunqueEmpiecePorLoMismo() {
         ResponseEntity<String> respuesta = pedirMetricas("token-de-prueba-pero-no");
 
-        assertEquals(HttpStatus.FORBIDDEN, respuesta.getStatusCode());
+        assertEquals(HttpStatus.UNAUTHORIZED, respuesta.getStatusCode());
     }
 
     @Test
@@ -99,7 +99,7 @@ class MetricasIntegrationTest extends AbstractIntegrationTest {
                 "/actuator/loggers", "/actuator"}) {
             ResponseEntity<String> respuesta = pedirMetricas("token-de-prueba", endpoint);
 
-            assertEquals(HttpStatus.FORBIDDEN, respuesta.getStatusCode(), endpoint + " deberia estar cerrado");
+            assertEquals(HttpStatus.UNAUTHORIZED, respuesta.getStatusCode(), endpoint + " deberia estar cerrado");
         }
     }
 

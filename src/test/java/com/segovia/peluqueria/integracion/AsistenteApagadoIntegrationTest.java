@@ -51,14 +51,14 @@ class AsistenteApagadoIntegrationTest extends AbstractIntegrationTest {
 
     /**
      * Contrapunto del anterior, y no es un descuido: una ruta inexistente que ademas no es
-     * publica responde 403 y no 404, porque Spring Security la rechaza antes de llegar al
+     * publica responde 401 y no 404, porque Spring Security la rechaza antes de llegar al
      * dispatcher. Es lo que interesa — a un anonimo no se le confirma que rutas existen.
      */
     @Test
-    void unaRutaInexistenteNoPublicaResponde403YNoRevelaSiExiste() {
+    void unaRutaInexistenteNoPublicaResponde401YNoRevelaSiExiste() {
         ResponseEntity<Map> respuesta = rest.getForEntity(url("/api/no-existe-esto"), Map.class);
 
-        assertEquals(HttpStatus.FORBIDDEN, respuesta.getStatusCode());
+        assertEquals(HttpStatus.UNAUTHORIZED, respuesta.getStatusCode());
     }
 
     private String url(String path) {

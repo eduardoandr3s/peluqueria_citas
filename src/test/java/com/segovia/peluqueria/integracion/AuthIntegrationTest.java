@@ -93,6 +93,42 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
         assertEquals(HttpStatus.UNAUTHORIZED, refrescar(vigente, Map.class).getStatusCode());
     }
 
+    // El frontend renueva la sesion con un 401 y ensena el error con un 403. Si los dos casos
+    // volvieran a responder lo mismo, o no renovaria nunca o echaria a quien solo le falta permiso.
+    @Test
+    void sinSesionValidaEs401YSinPermisoEs403() {
+        String email = "estados_test@test.com";
+        String password = "Password123!";
+        rest.postForEntity(url(BASE + "/registro"), Map.of(
+                "nombre", "Estados Test",
+                "email", email,
+                "password", password,
+                "telefono", "600000003"
+        ), Map.class);
+        LoginRequestDTO login = new LoginRequestDTO();
+        login.setEmail(email);
+        login.setPassword(password);
+        String token = rest.postForEntity(url(BASE + "/login"), login, AuthResponseDTO.class)
+                .getBody().getToken();
+
+        assertEquals(HttpStatus.UNAUTHORIZED,
+                rest.getForEntity(url("/api/citas"), String.class).getStatusCode(), "sin token");
+        assertEquals(HttpStatus.UNAUTHORIZED,
+                pedirCon("no-es-un-jwt", "/api/citas").getStatusCode(), "token no valido");
+        assertEquals(HttpStatus.OK, pedirCon(token, "/api/citas").getStatusCode());
+
+        // El rechazo de la ruta lleva el mismo cuerpo que el de un service: el frontend lo ensena.
+        ResponseEntity<String> sinPermiso = pedirCon(token, "/api/usuarios");
+        assertEquals(HttpStatus.FORBIDDEN, sinPermiso.getStatusCode(), "con sesion, sin permiso");
+        assertEquals("{\"error\":\"No tienes permiso para acceder a este recurso.\"}", sinPermiso.getBody());
+    }
+
+    private ResponseEntity<String> pedirCon(String accessToken, String path) {
+        var headers = new org.springframework.http.HttpHeaders();
+        headers.setBearerAuth(accessToken);
+        return rest.exchange(url(path), HttpMethod.GET, new HttpEntity<>(headers), String.class);
+    }
+
     // Cerrar sesion con una renovacion en vuelo: el cliente manda el token que tiene, que el
     // servidor ya ha rotado. El que acaba de nacer no puede sobrevivir al cierre.
     @Test

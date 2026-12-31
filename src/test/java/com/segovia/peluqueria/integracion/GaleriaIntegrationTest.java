@@ -54,7 +54,7 @@ class GaleriaIntegrationTest extends AbstractIntegrationTest {
         assertEquals(HttpStatus.OK, anonimo.getStatusCode());
 
         // Subir sin token y como cliente: cerrado.
-        assertEquals(HttpStatus.FORBIDDEN,
+        assertEquals(HttpStatus.UNAUTHORIZED,
                 rest.exchange(url("/api/galeria"), HttpMethod.POST, multipart(null, true), String.class)
                         .getStatusCode(),
                 "Subir a la galeria sin token debe estar cerrado");
