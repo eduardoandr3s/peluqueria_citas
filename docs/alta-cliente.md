@@ -111,12 +111,15 @@ El despliegue del frontend es **manual**: el CI no despliega.
 
 1. Proyecto de Firebase para este cliente, con dos sitios de hosting (el panel y la app).
 2. En el repo del frontend, apuntar `src/environments/environment.ts` y
-   `mobile/src/environments/environment.prod.ts` al backend de este cliente.
+   `mobile/src/environments/environment.prod.ts` al backend de este cliente. Poner ese mismo
+   origen, sin el `/api`, en el `connect-src` de las dos políticas de contenido de
+   `firebase.json`. Los tests del frontend fallan si no coinciden.
 3. `npm run build` en la raíz (panel) y en `mobile/` (app).
 4. `firebase deploy --only hosting` sube los dos targets a la vez.
 
 Trampa conocida: `firebase init hosting` **sobrescribe** `firebase.json` y lo deja en
-`"public": "public"`. Verificar siempre que apunta a `dist/peluqueria-frontend/browser`.
+`"public": "public"`, además de perder las políticas de contenido. Verificar siempre que apunta a
+`dist/peluqueria-frontend/browser` y que conserva las cabeceras.
 
 **El orden importa: backend primero, frontend después.** El frontend pregunta
 `GET /api/modulos/activos` y `GET /api/negocio`, y esconde lo que no venga en la respuesta.
