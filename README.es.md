@@ -417,7 +417,7 @@ La API queda disponible en `http://localhost:8080` (Swagger UI en `/swagger-ui.h
 * **Almacén de imágenes:** Supabase Storage, con tres buckets que hay que crear — **`servicios`** y **`galeria`** (lectura pública) y **`avatares`** (privado, se lee con URL firmada). Los binarios nunca viven junto a la aplicación: el disco de Render es efímero y cada push a `main` lo borra.
 * **Email:** los correos transaccionales salen por el relay SMTP de un proveedor en el puerto **2525** (el tier Free de Render bloquea los puertos SMTP salientes 25/465/587).
 * **Frontends:** Firebase Hosting (ver abajo).
-* **CI:** GitHub Actions ejecuta la suite completa — tests unitarios + integración con Testcontainers — en cada push y pull request.
+* **CI:** GitHub Actions ejecuta la suite completa — tests unitarios + integración con Testcontainers — en cada push y pull request. Al subir a `main` envía además a GitHub la lista completa de dependencias, para que las alertas de Dependabot cubran también las que fija Spring Boot y las transitivas.
 
 ## Observabilidad
 
