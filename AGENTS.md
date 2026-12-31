@@ -1,7 +1,7 @@
 # AGENTS.md — Contexto del proyecto
 
 App de peluqueria: reservas de citas, pagos con Stripe, notificaciones por email y panel de
-administracion. Backend Spring Boot 4.1.1 + Java 21. Completo, desplegado y en funcionamiento.
+administracion. Backend Spring Boot 4.1.4 + Java 21. Completo, desplegado y en funcionamiento.
 
 Repo backend: `https://github.com/eduardoandr3s/peluqueria_citas`. El frontend vive en un repo
 aparte (monorepo Angular 21 + Ionic 8). Se trabaja directamente sobre `main` en ambos.
