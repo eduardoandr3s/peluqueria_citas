@@ -195,13 +195,11 @@ class PagosIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void recibo_sinTokenDevuelve401o403() {
+    void recibo_sinTokenDevuelve401() {
         ResponseEntity<String> resp = rest.exchange(url("/api/pagos/" + pagoCobradoId + "/recibo"),
                 HttpMethod.GET, HttpEntity.EMPTY, String.class);
 
-        assertTrue(resp.getStatusCode() == HttpStatus.UNAUTHORIZED
-                        || resp.getStatusCode() == HttpStatus.FORBIDDEN,
-                "Sin autenticar no se sirve: " + resp.getStatusCode());
+        assertEquals(HttpStatus.UNAUTHORIZED, resp.getStatusCode(), "Sin autenticar no se sirve");
     }
 
     /** @return el id del pago insertado, que los tests del recibo necesitan */
