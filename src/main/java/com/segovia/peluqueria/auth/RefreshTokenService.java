@@ -52,7 +52,9 @@ public class RefreshTokenService {
         return crearToken(usuario, UUID.randomUUID().toString(), usuario.getTokenVersion());
     }
 
-    @Transactional
+    // noRollbackFor: al detectar un reuso se revoca la familia y luego se lanza. Sin esto la
+    // excepcion desharia la transaccion, y con ella la revocacion.
+    @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
     public RotacionResult rotar(String tokenPlano) {
         RefreshToken token = tokenRepository.findByTokenHash(hash(tokenPlano))
                 .orElseThrow(() -> new InvalidRefreshTokenException("El refresh token no es valido."));

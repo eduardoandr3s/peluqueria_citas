@@ -79,19 +79,18 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
                 String.class);
         assertEquals(HttpStatus.OK, citasConAccessViejo.getStatusCode());
 
-        // El refresh token anterior NO debe funcionar (ya fue rotado)
-        RefreshRequestDTO refreshReuso = new RefreshRequestDTO();
-        refreshReuso.setRefreshToken(refreshToken);
-        ResponseEntity<Map> reusoResp = rest.postForEntity(
-                url(BASE + "/refresh"), refreshReuso, Map.class);
-        assertEquals(HttpStatus.UNAUTHORIZED, reusoResp.getStatusCode());
-
         // El nuevo refresh token funciona
-        RefreshRequestDTO refreshConNuevo = new RefreshRequestDTO();
-        refreshConNuevo.setRefreshToken(nuevoRefresh);
-        ResponseEntity<AuthResponseDTO> refreshNuevoResp = rest.postForEntity(
-                url(BASE + "/refresh"), refreshConNuevo, AuthResponseDTO.class);
+        ResponseEntity<AuthResponseDTO> refreshNuevoResp = refrescar(nuevoRefresh, AuthResponseDTO.class);
         assertEquals(HttpStatus.OK, refreshNuevoResp.getStatusCode());
+        String vigente = refreshNuevoResp.getBody().getRefreshToken();
+
+        // El refresh token anterior NO debe funcionar (ya fue rotado)
+        assertEquals(HttpStatus.UNAUTHORIZED, refrescar(refreshToken, Map.class).getStatusCode());
+
+        // Y ese reuso cierra la sesion entera: alguien tiene una copia, y no se sabe si es el dueno
+        // o quien se la robo. Solo se ve contra la base de datos: con mocks, la revocacion parece
+        // hecha aunque la transaccion se deshaga.
+        assertEquals(HttpStatus.UNAUTHORIZED, refrescar(vigente, Map.class).getStatusCode());
     }
 
     // Cerrar sesion con una renovacion en vuelo: el cliente manda el token que tiene, que el
