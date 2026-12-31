@@ -11,7 +11,8 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Inte
 
     Optional<RefreshToken> findByTokenHash(String tokenHash);
 
-    // Revoca toda la familia (cadena de rotaciones) al detectar el reuso de un token ya rotado.
+    // Revoca toda la familia (cadena de rotaciones): al cerrar sesion y al detectar el reuso de un
+    // token ya rotado.
     @Modifying
     @Query("UPDATE RefreshToken t SET t.revocado = true WHERE t.familia = :familia AND t.revocado = false")
     void revocarFamilia(@Param("familia") String familia);

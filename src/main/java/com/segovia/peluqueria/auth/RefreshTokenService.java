@@ -24,7 +24,7 @@ import java.util.UUID;
  *   <li>{@link #rotar(String)}: valida el refresh presentado, lo invalida y emite uno nuevo en la
  *       misma familia. Si el token ya estaba revocado (reuso de un token rotado), revoca la familia
  *       entera. Si el {@code tokenVersion} del usuario cambio (password/rol), el refresh es invalido.</li>
- *   <li>{@link #revocar(String)}: logout; invalida el refresh presentado (idempotente).</li>
+ *   <li>{@link #revocar(String)}: logout; revoca la familia del refresh presentado (idempotente).</li>
  * </ul>
  * Solo se almacena el hash SHA-256 del token; el valor en claro nunca se persiste.
  *
@@ -81,12 +81,16 @@ public class RefreshTokenService {
         return new RotacionResult(usuario, nuevoPlano);
     }
 
+    /**
+     * Cierra la sesion a la que pertenece el refresh presentado. Se revoca la familia y no solo ese
+     * token porque el logout puede llegar con uno ya rotado (una renovacion en vuelo, cuya respuesta
+     * el cliente no llego a guardar): el que nacio de el seguiria valiendo hasta caducar. Las demas
+     * sesiones del usuario son otras familias y no se tocan.
+     */
     @Transactional
     public void revocar(String tokenPlano) {
-        tokenRepository.findByTokenHash(hash(tokenPlano)).ifPresent(token -> {
-            token.setRevocado(true);
-            tokenRepository.save(token);
-        });
+        tokenRepository.findByTokenHash(hash(tokenPlano))
+                .ifPresent(token -> tokenRepository.revocarFamilia(token.getFamilia()));
     }
 
     private String crearToken(Usuario usuario, String familia, Integer tokenVersion) {

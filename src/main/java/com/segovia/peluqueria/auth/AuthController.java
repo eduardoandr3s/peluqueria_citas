@@ -87,7 +87,7 @@ public class AuthController {
                 usuario.getNombre(), usuario.getRol().name());
     }
 
-    /** Cierra la sesion del dispositivo: revoca el refresh token presentado (idempotente). */
+    /** Cierra la sesion del dispositivo: revoca el refresh presentado y su familia (idempotente). */
     @PostMapping("/logout")
     public Map<String, String> logout(@Valid @RequestBody RefreshRequestDTO request) {
         refreshTokenService.revocar(request.getRefreshToken());

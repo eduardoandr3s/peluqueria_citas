@@ -94,6 +94,48 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
         assertEquals(HttpStatus.OK, refreshNuevoResp.getStatusCode());
     }
 
+    // Cerrar sesion con una renovacion en vuelo: el cliente manda el token que tiene, que el
+    // servidor ya ha rotado. El que acaba de nacer no puede sobrevivir al cierre.
+    @Test
+    void logout_conUnTokenYaRotado_cierraEsaSesionYNoLasDeOtrosDispositivos() {
+        String email = "logout_test@test.com";
+        String password = "Password123!";
+        rest.postForEntity(url(BASE + "/registro"), Map.of(
+                "nombre", "Logout Test",
+                "email", email,
+                "password", password,
+                "telefono", "600000002"
+        ), Map.class);
+        String enElPortatil = iniciarSesion(email, password);
+        String enElMovil = iniciarSesion(email, password);
+
+        ResponseEntity<AuthResponseDTO> rotacion = refrescar(enElPortatil, AuthResponseDTO.class);
+        assertEquals(HttpStatus.OK, rotacion.getStatusCode());
+        String recienEmitido = rotacion.getBody().getRefreshToken();
+
+        RefreshRequestDTO logout = new RefreshRequestDTO();
+        logout.setRefreshToken(enElPortatil);
+        assertEquals(HttpStatus.OK,
+                rest.postForEntity(url(BASE + "/logout"), logout, Map.class).getStatusCode());
+
+        assertEquals(HttpStatus.UNAUTHORIZED, refrescar(recienEmitido, Map.class).getStatusCode());
+        assertEquals(HttpStatus.OK, refrescar(enElMovil, Map.class).getStatusCode());
+    }
+
+    private String iniciarSesion(String email, String password) {
+        LoginRequestDTO login = new LoginRequestDTO();
+        login.setEmail(email);
+        login.setPassword(password);
+        return rest.postForEntity(url(BASE + "/login"), login, AuthResponseDTO.class)
+                .getBody().getRefreshToken();
+    }
+
+    private <T> ResponseEntity<T> refrescar(String refreshToken, Class<T> tipo) {
+        RefreshRequestDTO request = new RefreshRequestDTO();
+        request.setRefreshToken(refreshToken);
+        return rest.postForEntity(url(BASE + "/refresh"), request, tipo);
+    }
+
     private String url(String path) {
         return "http://localhost:" + port + path;
     }

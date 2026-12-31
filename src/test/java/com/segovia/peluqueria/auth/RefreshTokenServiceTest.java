@@ -141,15 +141,14 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void revocar_tokenExistente_loMarcaRevocado() {
+    void revocar_tokenExistente_revocaSuFamilia() {
         RefreshToken token = new RefreshToken();
-        token.setRevocado(false);
+        token.setFamilia("familia-1");
         when(tokenRepository.findByTokenHash(anyString())).thenReturn(Optional.of(token));
 
         service.revocar("refresh-a-revocar");
 
-        assertTrue(token.isRevocado());
-        verify(tokenRepository).save(token);
+        verify(tokenRepository).revocarFamilia("familia-1");
     }
 
     @Test
@@ -157,6 +156,6 @@ class RefreshTokenServiceTest {
         when(tokenRepository.findByTokenHash(anyString())).thenReturn(Optional.empty());
 
         assertDoesNotThrow(() -> service.revocar("desconocido"));
-        verify(tokenRepository, never()).save(any());
+        verify(tokenRepository, never()).revocarFamilia(anyString());
     }
 }
